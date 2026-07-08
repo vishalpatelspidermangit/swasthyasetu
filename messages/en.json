@@ -1,0 +1,15 @@
+{
+  "Index": {
+    "title": "Welcome to SwasthyaSetu",
+    "description": "Real-time health centre management platform."
+  },
+  "Login": {
+    "subtitle": "Sign in to access your dashboard",
+    "title": "Login",
+    "description": "Enter your email and password below.",
+    "email": "Email Address",
+    "password": "Password",
+    "forgotPassword": "Forgot password?",
+    "submit": "Sign In"
+  }
+}

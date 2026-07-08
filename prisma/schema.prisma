@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  password      String?
+  emailVerified DateTime?
+  image         String?
+  role          String    @default("STAFF")
+  facilityId    String?
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  facility      Facility? @relation(fields: [facilityId], references: [id])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? 
+  access_token      String? 
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? 
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+
+
+model District {
+  id         String     @id @default(cuid())
+  name       String     @unique
+  facilities Facility[]
+}
+
+model Facility {
+  id                String     @id @default(cuid())
+  name              String
+  type              String     // e.g., "PHC", "CHC"
+  districtId        String
+  lastScheduledRun  DateTime?
+  lastManualRun     DateTime?
+  
+  district          District   @relation(fields: [districtId], references: [id])
+  users             User[]
+  medicines         Medicine[]
+  doctors           Doctor[]
+  wards             Ward[]
+  tests             Test[]
+  aiInsights        AIInsight[]
+}
+
+model Medicine {
+  id         String   @id @default(cuid())
+  name       String
+  stock      Int      @default(0)
+  avgDailyConsumption Float @default(10.0) // Added for rule-based calculation
+  facilityId String
+  
+  facility   Facility @relation(fields: [facilityId], references: [id])
+}
+
+model Doctor {
+  id         String   @id @default(cuid())
+  name       String
+  specialty  String
+  present    Boolean  @default(true)
+  facilityId String
+  
+  facility   Facility @relation(fields: [facilityId], references: [id])
+}
+
+model Ward {
+  id             String   @id @default(cuid())
+  name           String
+  capacity       Int
+  occupiedBeds   Int      @default(0)
+  facilityId     String
+  
+  facility       Facility @relation(fields: [facilityId], references: [id])
+}
+
+model Test {
+  id         String   @id @default(cuid())
+  name       String
+  available  Boolean  @default(true)
+  facilityId String
+  
+  facility   Facility @relation(fields: [facilityId], references: [id])
+}
+
+model AIInsight {
+  id                            String   @id @default(cuid())
+  facilityId                    String
+  source                        String   // "AI" | "RULE_BASED"
+  stockOutPredictions           String   @default("[]") // JSON string
+  demandForecast                String   @default("[]") // JSON string
+  redistributionRecommendations String   @default("[]") // JSON string
+  facilityHealthScores          String   @default("{}") // JSON string
+  createdAt                     DateTime @default(now())
+
+  facility                      Facility @relation(fields: [facilityId], references: [id])
+}
